@@ -177,7 +177,7 @@ aside.idx.min .list,aside.idx.min .chips,aside.idx.min .count{display:none}
 
 <script>window.onerror=function(m,s,l,c){var e=document.getElementById("list");var sc=document.scripts,t="";for(var i=0;i<sc.length;i++){var L=(sc[i].text||"").split(String.fromCharCode(10));if(L.length>=l&&sc[i].text.length>1000){t+=" | script "+i+": "+(L[l-2]||"").slice(0,120)+" ⏎ "+(L[l-1]||"").slice(0,200)}}if(e)e.textContent="Errore pagina: "+m+" (riga "+l+", col "+c+")"+t;};</script>
 <script>
-const API="https://script.google.com/macros/s/AKfycbxMd2WPErt1q_Rkl6mzCr8_EQKnCnVh1AVFacFzemUY-yziTR3KOaZuqC39-wqkikg/exec?formato=json";
+const API="https://script.google.com/macros/s/AKfycbx2d8eA-DOAKoscPm8NiRxe4irOzeJWvYJyd1EZ5sM2tzUU4fFW2cPDoonSdnntILaQyQ/exec?formato=json";
 const CFG={ponte:new URLSearchParams(location.search).get("ponte")||"",err:""};
 const CDA=[["1 - Alta","Alta","--c1"],["2 - Medio alta","Medio-alta","--c2"],["3 - Media","Media","--c3"],["4 - Medio bassa","Medio-bassa","--c4"],["5 - Bassa","Bassa","--c5"],["Solo L0","Solo L0","--c0"],["Da definire","Da definire","--c0"]];
 const cdaInfo=v=>CDA.find(c=>c[0]===v)||[v,v||"—","--c0"];
