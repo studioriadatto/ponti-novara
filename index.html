@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Archivio Ponti · Provincia di Novara</title>
+<meta name="description" content="Archivio dei ponti della rete stradale della Provincia di Novara: mappa, schede Skema, censimenti e ispezioni.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#151d23">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ponti PNO">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: mappa a tutta pagina; indice (ricerca + elenco) sovrapposto a sinistra, scheda ponte sovrapposta a destra */
+:root{
+  --bg:#f3f5f6; --panel:#ffffff; --fg:#17212b; --muted:#5b6873; --line:#d9e0e4; --soft:#e9eef1;
+  --accent:#0f5c78; --accent-soft:#dcebf1; --road:#9aaab5; --water:#c9dde6;
+  --c1:#c0392b; --c2:#d9731c; --c3:#c79a12; --c4:#2f8f7a; --c5:#3a7d3e; --c0:#8a96a0;
+  --f-disp:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1519; --panel:#151d23; --fg:#e4eaee; --muted:#93a1ab; --line:#26323a; --soft:#1c262d;
+  --accent:#5fb3d1; --accent-soft:#16323e; --road:#4a5a65; --water:#1a2e38;
+  --c1:#e5604f; --c2:#ec914a; --c3:#e0bb3c; --c4:#4cb59c; --c5:#6aac5f; --c0:#7d8a94; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1519; --panel:#151d23; --fg:#e4eaee; --muted:#93a1ab; --line:#26323a; --soft:#1c262d;
+  --accent:#5fb3d1; --accent-soft:#16323e; --road:#4a5a65; --water:#1a2e38;
+  --c1:#e5604f; --c2:#ec914a; --c3:#e0bb3c; --c4:#4cb59c; --c5:#6aac5f; --c0:#7d8a94; color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px;line-height:1.45;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+header.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;flex-direction:column;min-width:0}
+.brand b{font-family:var(--f-disp);font-weight:600;font-size:19px;letter-spacing:.01em}
+.brand span{font-size:12px;color:var(--muted)}
+.stats{margin-left:auto;display:flex;gap:18px;font-size:12px;color:var(--muted)}
+.stats strong{display:block;font-family:var(--f-mono);font-size:16px;color:var(--fg);font-weight:500;font-variant-numeric:tabular-nums}
+
+main{flex:1;min-height:0;position:relative}
+aside.idx{position:absolute;z-index:5;top:12px;left:max(12px,env(safe-area-inset-left,0px));bottom:12px;width:min(370px,calc(100% - 24px));display:flex;flex-direction:column;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 24px rgba(10,30,40,.16);overflow:hidden}
+aside.idx.min{bottom:auto}
+aside.idx.min .list,aside.idx.min .chips,aside.idx.min .count{display:none}
+.sbar{display:flex;gap:8px;align-items:center}
+.sbar input{flex:1;min-width:0}
+.tog{flex:none;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer;font-size:12px;color:var(--muted)}
+.search{padding:12px 16px 8px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
+.search input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);font:inherit;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:transparent;font-size:12px;cursor:pointer;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--fg)}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--c0)}
+.count{font-size:12px;color:var(--muted)}
+.list{flex:1;overflow:auto;min-height:0}
+.row{display:grid;grid-template-columns:10px 1fr auto;gap:2px 10px;align-items:baseline;width:100%;text-align:left;padding:9px 16px;border:0;border-bottom:1px solid var(--soft);background:transparent;cursor:pointer}
+.row:hover{background:var(--soft)}
+.row[aria-current="true"]{background:var(--accent-soft)}
+.row .dot{align-self:center}
+.code{font-family:var(--f-mono);font-size:13px;font-weight:500}
+.badge{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;font-family:var(--f-body);font-size:10px;font-weight:600;letter-spacing:.02em;vertical-align:1px}
+.badge.scad{background:var(--c1);color:#fff}
+.badge.prox{background:var(--c3);color:#1b1b1b}
+.ev.late .k,.ev.late .dt{color:var(--c1)}
+.ev.late .rail b{border-color:var(--c1);border-style:solid}
+.chip.st{font-weight:600}
+.row .when{font-family:var(--f-mono);font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.row .d{grid-column:2/4;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-head{position:sticky;top:0;z-index:1;padding:5px 16px;font-family:var(--f-disp);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--panel);border-bottom:1px solid var(--line)}
+
+.mapwrap{position:absolute;inset:0;overflow:hidden;background:var(--bg)}
+.lmap{position:absolute;inset:0;z-index:0;background:var(--soft)}
+.leaflet-control-layers,.leaflet-bar a{font-family:var(--f-body)}
+.gdot{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.3);transform:translateY(50%);cursor:pointer;box-sizing:border-box}
+.gdot.sel{width:22px;height:22px;border:3px solid var(--fg)}
+.leaflet-right .leaflet-control{margin-right:max(12px,env(safe-area-inset-right,0px))}
+.mapctl,.legend,.scale,.tip,aside.idx{z-index:1000}
+.card{z-index:1001!important}
+.grid line{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
+.grid text{fill:var(--muted);font-family:var(--f-mono)}
+.road{fill:none;stroke:var(--road);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.roadlbl{fill:var(--muted);font-family:var(--f-mono);font-weight:500;paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.pt{stroke:var(--panel);cursor:pointer;vector-effect:non-scaling-stroke;stroke-width:1.5}
+.pt.dim{opacity:.18}
+.pt.sel{stroke:var(--fg);stroke-width:3}
+.mapctl{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:60px;display:flex;flex-direction:column;gap:6px}
+.mapctl button{width:34px;height:34px;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer;font-size:17px}
+.legend{position:absolute;right:max(12px,env(safe-area-inset-right,0px));bottom:34px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:11px;display:grid;grid-template-columns:auto auto;gap:3px 12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.scale{position:absolute;right:max(12px,env(safe-area-inset-right,0px));bottom:12px;font-family:var(--f-mono);font-size:11px;color:var(--muted);text-align:right}
+.scale i{display:block;height:5px;border:1px solid var(--muted);border-top:0;margin-top:2px}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:4px 8px;font-size:12px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+
+/* scheda ponte */
+.card{position:absolute;z-index:6;top:12px;right:max(12px,env(safe-area-inset-right,0px));bottom:12px;width:min(440px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 24px rgba(10,30,40,.16);overflow:auto;display:flex;flex-direction:column}
+.card header{border-radius:10px 10px 0 0;padding:16px 18px 12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px;position:sticky;top:0;background:var(--panel);z-index:2}
+.card .close{position:sticky;top:10px;align-self:flex-end;margin:10px 10px -42px 0;z-index:5;width:36px;height:36px;flex:none;border:1px solid var(--line);border-radius:50%;background:var(--panel);cursor:pointer;font-size:22px;line-height:1;color:var(--fg)}
+.card h2{margin:0;font-family:var(--f-mono);font-size:20px;font-weight:500;padding-right:36px}
+.card .desc{font-size:14px;max-width:60ch;text-wrap:balance}
+.card .where{font-size:12px;color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+.facts div{background:var(--panel);padding:8px 10px;min-width:0}
+.facts small{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.facts b{font-family:var(--f-mono);font-weight:500;font-size:13px;overflow-wrap:anywhere}
+.cda{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid currentColor;width:max-content}
+.actions{display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:6px;border:1px solid var(--line);text-decoration:none;color:var(--fg);font-size:13px;font-weight:500}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.btn[aria-disabled="true"]{opacity:.5;pointer-events:none}
+.tl{padding:14px 18px 24px;display:flex;flex-direction:column}
+.tl h3{margin:0 0 10px;font-family:var(--f-disp);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.ev{display:grid;grid-template-columns:86px 14px 1fr;gap:0 10px;position:relative}
+.ev .dt{font-family:var(--f-mono);font-size:12px;color:var(--muted);padding-top:2px;text-align:right;font-variant-numeric:tabular-nums}
+.ev .rail{position:relative}
+.ev .rail::before{content:"";position:absolute;left:6px;top:0;bottom:0;width:2px;background:var(--line)}
+.ev:first-child .rail::before{top:8px}
+.ev:last-child .rail::before{bottom:calc(100% - 8px)}
+.ev .rail b{position:absolute;left:1px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--panel);border:2px solid var(--accent)}
+.ev.miss .rail b{border-style:dashed;border-color:var(--muted)}
+.ev .body{padding-bottom:16px;min-width:0}
+.ev .k{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.ev.miss .k{color:var(--muted)}
+.ev .t{font-weight:500}
+.ev .m{font-size:12px;color:var(--muted)}
+.ev a.open{font-size:12px;font-weight:500}
+.note{margin:0 18px 18px;padding:10px 12px;border-radius:6px;background:var(--soft);font-size:12px;color:var(--muted)}
+
+@media (max-width:760px){
+  .stats{display:none}
+  aside.idx{top:auto;bottom:8px;left:8px;width:calc(100% - 16px);max-height:52%}
+  aside.idx.min{bottom:8px}
+  .mapctl{display:none}
+  .card{position:fixed;inset:0;width:auto;border-radius:0;z-index:20;padding-top:env(safe-area-inset-top,0px)}
+  .legend{display:none}
+}
+@media (prefers-reduced-motion:no-preference){.card{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(24px);opacity:.6}}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><b>Archivio Ponti · Provincia di Novara</b><span>Rete stradale provinciale · schede Skema, censimento L0, ispezioni dal 2020</span></div>
+  <div class="stats">
+    <div><strong id="s-tot">–</strong>ponti</div>
+    <div><strong id="s-arc">–</strong>con cartella</div>
+    <div><strong id="s-scad">–</strong>ordinarie scadute</div>
+    <div><strong id="s-isp">–</strong>ispezioni</div>
+  </div>
+</header>
+<main>
+  <aside class="idx" id="idx">
+    <div class="search">
+      <div class="sbar"><input id="q" type="search" placeholder="Cerca per codice, strada, comune, corso d'acqua…" autocomplete="off" aria-label="Cerca ponte"><button class="tog" id="tog" aria-expanded="true">Riduci</button></div>
+      <div class="chips" id="chips" aria-label="Filtra per classe di attenzione"></div>
+      <div class="count" id="count"></div>
+    </div>
+    <div class="list" id="list"><p class="count" style="padding:16px">Carico i 221 ponti…</p></div>
+  </aside>
+  <section class="mapwrap" id="mapwrap">
+    <div class="lmap" id="map" aria-label="Mappa dei ponti"></div>
+    <div class="mapctl"><button id="zin" aria-label="Ingrandisci">+</button><button id="zout" aria-label="Riduci">−</button><button id="zfit" aria-label="Vista intera">⤢</button></div>
+    <div class="legend" id="legend"></div>
+        <div class="tip" id="tip" hidden></div>
+    <article class="card" id="card" hidden></article>
+  </section>
+</main>
+
+<script>window.onerror=function(m,s,l,c){var e=document.getElementById("list");var sc=document.scripts,t="";for(var i=0;i<sc.length;i++){var L=(sc[i].text||"").split(String.fromCharCode(10));if(L.length>=l&&sc[i].text.length>1000){t+=" | script "+i+": "+(L[l-2]||"").slice(0,120)+" ⏎ "+(L[l-1]||"").slice(0,200)}}if(e)e.textContent="Errore pagina: "+m+" (riga "+l+", col "+c+")"+t;};</script>
+<script>
+const API="https://script.google.com/macros/s/AKfycbxMd2WPErt1q_Rkl6mzCr8_EQKnCnVh1AVFacFzemUY-yziTR3KOaZuqC39-wqkikg/exec?formato=json";
+const CFG={ponte:new URLSearchParams(location.search).get("ponte")||"",err:""};
+const CDA=[["1 - Alta","Alta","--c1"],["2 - Medio alta","Medio-alta","--c2"],["3 - Media","Media","--c3"],["4 - Medio bassa","Medio-bassa","--c4"],["5 - Bassa","Bassa","--c5"],["Solo L0","Solo L0","--c0"],["Da definire","Da definire","--c0"]];
+const cdaInfo=v=>CDA.find(c=>c[0]===v)||[v,v||"—","--c0"];
+const col=v=>`var(${cdaInfo(v)[2]})`;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fd=d=>d?d.slice(8,10)+"/"+d.slice(5,7)+"/"+d.slice(0,4):"";
+const km=v=>{const n=parseFloat(v);if(isNaN(n))return v||"";const k=Math.floor(n),m=Math.round((n-k)*1000);return k+"+"+String(m).padStart(3,"0")};
+const road=c=>c.split("_")[0];
+const slug=c=>c.toLowerCase().replace(/[^a-z0-9]+/g,"-");
+const num=v=>{const n=parseFloat(v);return isNaN(n)?"":(Number.isInteger(n)?n:n.toLocaleString("it-IT"))};
+/* niente sequenze di escape come u, b, n dopo la barra rovesciata: il modello di Apps Script le interpreta e blocca la pagina */
+const ACCENTI=new RegExp("["+String.fromCharCode(0x300)+"-"+String.fromCharCode(0x36f)+"]","g");
+const norm=s=>String(s??"").normalize("NFD").replace(ACCENTI,"").toLowerCase();
+const OGGI=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const piu90=new Date(Date.now()+90*864e5).toISOString().slice(0,10);
+const stato=p=>!p.pross||!/^\d{4}-/.test(p.pross)?"":p.pross<OGGI?"scad":p.pross<=piu90?"prox":"";
+const drive=id=>id?"https://drive.google.com/drive/folders/"+id:null;
+const dfile=id=>id?"https://drive.google.com/file/d/"+id+"/view":null;
+
+let P=[],sel=null,activeCda=new Set(),activeSt=new Set();
+
+fetch(API).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.errore||"dati non disponibili");document.title="Archivio Ponti · Provincia di Novara";return j.ponti}).then(d=>{
+  P=d.sort((a,b)=>road(a.c).localeCompare(road(b.c),"it",{numeric:true})||parseFloat(a.km)-parseFloat(b.km));
+  $("#s-tot").textContent=P.length;
+  $("#s-arc").textContent=P.filter(p=>p.a).length;
+  $("#s-isp").textContent=P.reduce((n,p)=>n+p.isp.length,0);
+  $("#s-scad").textContent=P.filter(p=>stato(p)==="scad").length;
+  buildChips();render();
+  M.build(P).then(()=>{render();route()}).catch(e=>{$("#map").innerHTML='<p class="count" style="padding:16px 16px 16px 410px">Mappa non disponibile: '+esc(e&&e.message||e)+'<\/p>'});
+}).catch(e=>{$("#list").innerHTML=`<div class="count" style="padding:16px;display:flex;flex-direction:column;gap:10px;color:var(--fg)"><b>Archivio momentaneamente non disponibile<\/b><span>Non riesco a leggere i dati dell’archivio. Riprova tra qualche minuto; se il problema resta, avvisa Studio Riadatto.<\/span><span style="color:var(--muted);font-size:11px">${esc(e&&e.message||e)}<\/span><\/div>`});
+
+function buildChips(){
+  const n=v=>P.filter(p=>p.cda===v).length;
+  const ns=v=>P.filter(p=>stato(p)===v).length;
+  $("#chips").innerHTML=`<button class="chip st" aria-pressed="false" data-s="scad"><span class="badge scad" style="margin:0">!<\/span>Ordinaria scaduta <span>${ns("scad")}<\/span><\/button><button class="chip st" aria-pressed="false" data-s="prox"><span class="badge prox" style="margin:0">90 gg<\/span>In scadenza <span>${ns("prox")}<\/span><\/button>`+CDA.filter(c=>n(c[0])).map(c=>`<button class="chip" aria-pressed="false" data-v="${esc(c[0])}"><span class="dot" style="background:var(${c[2]})"><\/span>${c[1]} <span>${n(c[0])}<\/span><\/button>`).join("");
+  $("#chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const set=b.dataset.s?activeSt:activeCda,v=b.dataset.s||b.dataset.v;set.has(v)?set.delete(v):set.add(v);b.setAttribute("aria-pressed",set.has(v));render()};
+  $("#legend").innerHTML="<b style='grid-column:1/3;color:var(--fg)'>Classe di attenzione<\/b>"+CDA.filter(c=>P.some(p=>p.cda===c[0])).map(c=>`<span><i class="dot" style="background:var(${c[2]})"><\/i>${c[1]}<\/span>`).join("");
+}
+
+function matches(p,q){
+  if(activeCda.size&&!activeCda.has(p.cda))return false;
+  if(activeSt.size&&!activeSt.has(stato(p)))return false;
+  if(!q)return true;
+  const n=parseInt(p.sp),n3=String(n).padStart(3,"0");
+  const h=norm([p.c,p.desc,p.com,`sp ${n} sp${n} sp ${n3} sp${n3}`,p.spn,km(p.km),p.sk,p.skw,p.iop,p.tip].join(" "));
+  const hc=h.replace(/[\s_]+/g,"");
+  /* «sp 32», «SP032», «sp32» indicano tutti la strada 32 (e non la 3 o la 320) */
+  return norm(q).replace(/(^|[^a-z0-9])sp\s*0*(\d+)/g,"$1sp$2").split(/\s+/).filter(Boolean).every(t=>{const m=t.match(/^sp(\d+)$/);return m?+m[1]===n:(h.includes(t)||hc.includes(t))});
+}
+
+function render(){
+  const q=$("#q").value.trim();
+  const f=P.filter(p=>matches(p,q));
+  $("#count").textContent=f.length===P.length?`${P.length} ponti, ordinati per strada e progressiva`:`${f.length} ponti su ${P.length}`;
+  let html="",last="";
+  for(const p of f){
+    const r=road(p.c);
+    if(r!==last){html+=`<div class="sp-head">${esc(r.replace(/^SP0*/,"SP "))} · ${esc(p.spn)}<\/div>`;last=r}
+    const ult=p.isp.length?p.isp[p.isp.length-1]:null;
+    html+=`<button class="row" data-c="${esc(p.c)}" aria-current="${sel&&sel.c===p.c}"><span class="dot" style="background:${col(p.cda)}"><\/span><span class="code">${esc(p.c)}${stato(p)==="scad"?'<span class="badge scad">scaduta<\/span>':stato(p)==="prox"?'<span class="badge prox">in scadenza<\/span>':""}${p.nocoord?'<span class="badge prox">senza coordinate<\/span>':""}<\/span><span class="when">${ult?esc(ult.t==="Ordinaria"?"ORD":ult.t)+" "+fd(ult.d):p.l0?"L0 "+fd(p.l0):""}<\/span><span class="d">${esc(p.com?p.com+" · ":"")}${esc(p.desc)}<\/span><\/button>`;
+  }
+  $("#list").innerHTML=html||'<p class="count" style="padding:16px">Nessun ponte corrisponde alla ricerca. Prova con il numero della strada (es. «sp 32») o con il comune.<\/p>';
+  const ids=new Set(f.map(p=>p.c));
+  M.dim(ids);
+}
+$("#q").addEventListener("input",()=>{setMin(false);render()});
+function setMin(m){$("#idx").classList.toggle("min",m);$("#tog").textContent=m?"Elenco":"Riduci";$("#tog").setAttribute("aria-expanded",!m)}
+$("#tog").onclick=()=>setMin(!$("#idx").classList.contains("min"));
+if(matchMedia("(max-width:760px)").matches)setMin(true);
+$("#list").addEventListener("click",e=>{const b=e.target.closest(".row");if(b)open(b.dataset.c,true)});
+
+/* ---------- mappa: Google Maps (con chiave) o OpenStreetMap ---------- */
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const wide=()=>innerWidth>760;
+const loadJS=src=>new Promise((ok,ko)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>ko(new Error("non riesco a caricare "+src.split("?")[0]));document.head.appendChild(s)});
+const loadCSS=href=>{const l=document.createElement("link");l.rel="stylesheet";l.href=href;document.head.appendChild(l)};
+const gx=()=>wide()?(394+innerWidth-464)/2:innerWidth/2;
+const gy=h=>wide()?h/2:h*0.22;
+
+const LMap={map:null,mk:{},
+  async build(P){
+    loadCSS("https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css");
+    await loadJS("https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js");
+    const map=this.map=L.map("map",{zoomControl:false}).setView([45.58,8.55],10);
+    const osm=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"});
+    const sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Esri, Maxar, Earthstar Geographics"});
+    const lbl=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",{maxZoom:19});
+    osm.addTo(map);L.control.layers({"Mappa":osm,"Satellite":L.layerGroup([sat,lbl])},null,{position:"topright"}).addTo(map);
+    L.control.scale({imperial:false,position:"bottomright"}).addTo(map);
+    P.filter(p=>!p.nocoord).forEach(p=>{const m=L.circleMarker([p.lat,p.lon],{radius:7,weight:2,color:"#fff",fillColor:cssv(cdaInfo(p.cda)[2])||"#888",fillOpacity:.95});
+      m.bindTooltip(`<b>${esc(p.c)}<\/b> · ${esc(p.com||p.spn)}`,{direction:"top",offset:[0,-6]});m.on("click",()=>open(p.c,false));m.addTo(map);this.mk[p.c]=m});
+    this.bounds=L.latLngBounds(P.filter(p=>!p.nocoord).map(p=>[p.lat,p.lon]));this.fit();
+  },
+  fit(){this.map.fitBounds(this.bounds,{paddingTopLeft:[wide()?400:20,20],paddingBottomRight:[20,wide()?20:innerHeight*0.3]})},
+  zoomIn(){this.map.zoomIn()},zoomOut(){this.map.zoomOut()},
+  dim(ids){for(const c in this.mk)this.mk[c].setStyle({opacity:ids.has(c)?1:.15,fillOpacity:ids.has(c)?.95:.12})},
+  select(c){for(const k in this.mk)this.mk[k].setStyle(k===c?{radius:11,weight:3,color:cssv("--fg")}:{radius:7,weight:2,color:"#fff"});if(c&&this.mk[c])this.mk[c].bringToFront()},
+  fly(p,zoomIn){if(!this.mk[p.c])return;const m=this.map,z=zoomIn?Math.max(m.getZoom(),15):m.getZoom(),H=m.getSize().y;
+    const pt=m.project([p.lat,p.lon],z).subtract([gx()-innerWidth/2,gy(H)-H/2]);m.setView(m.unproject(pt,z),z,{animate:true})}
+};
+const M=LMap;
+const noop={dim(){},select(){},fly(){},fit(){},zoomIn(){},zoomOut(){}};
+$("#zin").onclick=()=>M.map&&M.zoomIn();$("#zout").onclick=()=>M.map&&M.zoomOut();$("#zfit").onclick=()=>M.map&&M.fit();
+const hist=(st)=>{try{history.replaceState(null,"",st&&st.ponte?"?ponte="+encodeURIComponent(st.ponte):location.pathname)}catch(e){}};
+
+/* ---------- scheda ponte ---------- */
+function open(c,fly){
+  const p=P.find(x=>x.c===c);if(!p)return;sel=p;
+  hist({ponte:c});
+  if(M.map)M.select(c);
+  document.querySelectorAll(".row").forEach(r=>r.setAttribute("aria-current",r.dataset.c===c));
+  if(M.map&&!p.nocoord)M.fly(p,fly);
+  const card=$("#card");card.hidden=false;card.innerHTML=cardHTML(p);card.scrollTop=0;
+  card.querySelector(".close").onclick=close;
+}
+function close(){sel=null;$("#card").hidden=true;hist({});if(M.map)M.select(null);document.querySelectorAll('.row[aria-current="true"]').forEach(r=>r.setAttribute("aria-current","false"))}
+addEventListener("keydown",e=>{if(e.key==="Escape"&&sel)close()});
+function route(){const h=(CFG.ponte||"").trim();if(!h)return;const p=P.find(x=>x.c===h||slug(x.c)===slug(h));if(p)open(p.c,true)}
+
+function sub(p,pre){return p.a?p.a.s.find(s=>s.n.startsWith(pre)):null}
+function cardHTML(p){
+  const ci=cdaInfo(p.cda);
+  const sk=sub(p,"01 SKEMA"),l0=sub(p,"02 CENSIMENTO"),isp=sub(p,"03 ISPEZIONI"),ril=sub(p,"04 "),doc=sub(p,"05 "),vista=sub(p,"00 Vista");
+  const ev=[];
+  /* Skema */
+  if(sk&&!/non presente/.test(sk.n)) ev.push({dt:"1998–2020",k:"Skema",t:p.sk?`Scheda ${esc(p.sk)} (${esc(p.skw)})`:esc(sk.n.replace("01 SKEMA – ","")),m:[p.tip,p.anno&&"costruzione "+p.anno].filter(Boolean).map(esc).join(" · ")+(sk.f?` · ${sk.f} file`:""),href:drive(sk.id)});
+  else ev.push({dt:"—",k:"Skema",t:"Scheda Skema non presente",m:"Il ponte non era nel catasto Skema 2018/2021",miss:1});
+  /* L0 */
+  if(l0) ev.push({dt:fd(l0.n.match(/\d{4}-\d\d-\d\d/)?.[0]||p.l0),k:"Censimento L0",t:"Scheda e relazione di censimento",m:`${l0.f} file`,href:drive(l0.id)});
+  else if(p.l0) ev.push({dt:fd(p.l0),k:"Censimento L0",t:"Censimento L0",m:"cartella in preparazione",miss:1});
+  /* ispezioni: cartelle nel Drive + registro */
+  const used=new Set();
+  const folders=(isp?isp.k:[]).map(k=>{
+    const d=(k.n.match(/^\d{4}-\d\d-\d\d/)||[])[0]||"";
+    const ty=/L1-L2/.test(k.n)?"L1-L2":/ORD/.test(k.n)?"Ordinaria":"Sopralluogo";
+    const r=p.isp.find((i,ix)=>!used.has(ix)&&i.t===ty&&d&&i.d&&Math.abs(new Date(i.d)-new Date(d))<=4*864e5);
+    if(r)used.add(p.isp.indexOf(r));
+    return{d,ty,k,r};
+  });
+  /* seconda passata: cartella e ispezione dello stesso tipo rimaste sole, entro 120 giorni (date delle foto diverse dal registro) */
+  folders.filter(f=>!f.r&&f.d&&f.ty!=="Sopralluogo").forEach(f=>{let best=-1,bd=121*864e5;
+    p.isp.forEach((i,ix)=>{if(used.has(ix)||i.t!==f.ty||!i.d)return;const dd=Math.abs(new Date(i.d)-new Date(f.d));if(dd<bd){bd=dd;best=ix}});
+    if(best>=0){used.add(best);f.r=p.isp[best]}});
+  p.isp.forEach((i,ix)=>{if(!used.has(ix))folders.push({d:i.d,ty:i.t,r:i,k:null})});
+  folders.sort((a,b)=>(a.d||"9").localeCompare(b.d||"9"));
+  for(const f of folders){
+    const lbl=f.ty==="L1-L2"?"Ispezione L1-L2":f.ty==="Ordinaria"?"Ispezione ordinaria":"Sopralluogo";
+    const meta=[f.r&&f.r.who,f.r&&f.r.cda&&"CdA "+f.r.cda.replace(/^\d - /,""),f.k&&`${f.k.f} file`].filter(Boolean);
+    const datoDa=/verificare/.test(f.k?.n||"")?" (data da verificare)":"";
+    ev.push({dt:fd(f.d)||"—",k:lbl,t:f.k?(f.ty==="Sopralluogo"?"Foto di sopralluogo"+datoDa:"Relazione, schede e foto"):"Da archiviare",m:meta.map(esc).join(" · ")||"",href:f.k&&drive(f.k.id),miss:!f.k});
+  }
+  if(ril) ev.push({dt:"",k:"Rilievi e modelli",t:"Rilievi, nuvole di punti, modelli",m:`${ril.f} file`,href:drive(ril.id)});
+  if(doc) ev.push({dt:"",k:"Documenti vari",t:"PFTE e altri documenti",m:`${doc.f} file`,href:drive(doc.id)});
+  if(stato(p)==="scad") ev.push({dt:fd(p.pross),k:"Ordinaria scaduta",t:"Ispezione ordinaria da programmare",m:"Scadenza del calendario ispezioni superata",miss:1,late:1});
+  else if(p.pross&&/^\d/.test(p.pross)) ev.push({dt:fd(p.pross),k:stato(p)==="prox"?"Prossima ordinaria, entro 90 giorni":"Prossima ordinaria",t:"Scadenza da calendario ispezioni",m:"",miss:1});
+
+  const facts=[["SP",parseInt(p.sp)||p.sp],["km",km(p.km)],["Campate",num(p.camp)||"—"],["Luce m",num(p.luce)||"—"]];
+  return `<button class="close" aria-label="Chiudi scheda">×<\/button>
+  <header>
+    <h2>${esc(p.c)}<\/h2>
+    <div class="desc">${esc(p.desc)}<\/div>
+    <div class="where">${esc([p.com,"SP "+(parseInt(p.sp)||p.sp)+" "+p.spn,p.iop&&"IOP "+p.iop].filter(Boolean).join(" · "))}<\/div>
+    <span class="cda" style="color:${col(p.cda)}"><i class="dot" style="background:${col(p.cda)}"><\/i>Classe di attenzione: ${esc(ci[1])}<\/span>
+  <\/header>
+  <div class="facts">${facts.map(f=>`<div><small>${f[0]}<\/small><b>${esc(f[1])}<\/b><\/div>`).join("")}<\/div>
+  <div class="actions">
+    <a class="btn primary" href="${p.a?drive(p.a.id):"#"}" target="_blank" rel="noopener" ${p.a?"":'aria-disabled="true"'}>Apri cartella del ponte<\/a>
+    ${vista?`<a class="btn" href="${dfile(vista.id)}" target="_blank" rel="noopener">Vista aerea<\/a>`:""}
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">Google Maps<\/a>
+    <a class="btn" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${p.lat},${p.lon}" target="_blank" rel="noopener">Street View<\/a>
+  <\/div>
+  <div class="tl"><h3>Storia del ponte<\/h3>
+  ${ev.map(e=>`<div class="ev${e.miss?" miss":""}${e.late?" late":""}"><div class="dt">${e.dt}<\/div><div class="rail"><b><\/b><\/div><div class="body"><div class="k">${e.k}<\/div><div class="t">${e.t}<\/div>${e.m?`<div class="m">${e.m}<\/div>`:""}${e.href?`<a class="open" href="${e.href}" target="_blank" rel="noopener">Apri cartella →<\/a>`:""}<\/div><\/div>`).join("")}
+  <\/div>
+  ${p.a?"":'<p class="note">La cartella di questo ponte è in preparazione nel Drive archivio.<\/p>'}
+  <p class="note">Dati dal Drive condiviso «PNO – Archivio Ponti Provincia di Novara», aggiornati da Studio Riadatto; cartelle rilette ogni notte. Le cartelle si aprono con un account che ha accesso al Drive archivio.<\/p>`;
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>
